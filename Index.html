@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Якутский рыболов</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- ========== ЗАСТАВКА ========== -->
+    <div class="splash-screen" id="splashScreen">
+        <!-- ЗАМЕНИТЕ src НА СВОЮ КАРТИНКУ ДЛЯ ЗАСТАВКИ (логотип) -->
+        <img src="Image/Logo.avif" alt="" class="splash-logo" id="splashLogo" onerror="this.style.display='none'">
+        <div class="splash-title">Якутский рыболов</div>
+    </div>
+
+    <!-- ========== ТУЛТИП ДЛЯ ДЕСКТОПА ========== -->
+    <div class="tooltip-popup" id="tooltipPopup">
+        <!-- ФОТО СНАСТИ (ЗАМЕНИТЕ НА СВОИ) -->
+        <img src="" alt="Снасть" id="tooltipImg" onerror="this.style.display='none'">
+        <div id="tooltipText"></div>
+    </div>
+
+    <!-- ========== ТУЛТИП ДЛЯ МОБИЛЬНЫХ ========== -->
+    <div class="tooltip-overlay" id="tooltipOverlay">
+        <div class="tooltip-mobile-popup">
+            <!-- ФОТО СНАСТИ ДЛЯ МОБИЛЬНОГО (ЗАМЕНИТЕ НА СВОИ) -->
+            <img src="" alt="Снасть" id="tooltipMobileImg" onerror="this.style.display='none'">
+            <div id="tooltipMobileText"></div>
+            <button onclick="closeMobileTooltip()">Закрыть</button>
+        </div>
+    </div>
+
+    <div class="app">
+        <!-- ШАПКА -->
+        <div class="header">
+            <div class="header-left">
+                <!-- ЗАМЕНИТЕ src НА СВОЮ КАРТИНКУ РЫБЫ В ШАПКЕ -->
+                <img src="Image/Logo na glavnom.jpg" alt="🐟" class="header-fish" id="headerImg" onerror="this.style.display='none'">
+                <h1>Якутский рыболов</h1>
+            </div>
+            <div class="lunar-box" onclick="openLunarInfo()">
+                <span class="moon-icon" id="moonIcon">🌕</span>
+                <span id="moonName">Полнолуние</span>
+            </div>
+        </div>
+
+        <!-- ПОГОДА -->
+        <div class="block">
+            <h3>🌤 Погода и клёв</h3>
+            <p>+12°C, облачно | Ветер 3 м/с | Давление 745 мм</p>
+            <p>🎯 Лучшее время: <b>05:30–08:00</b> и <b>17:00–20:00</b></p>
+        </div>
+
+        <!-- ГЛУБИННАЯ СХЕМА -->
+        <div class="block">
+            <h3>📏 Глубинная схема водоёма</h3>
+            <div class="depth-scheme">
+                <div style="position:absolute; top:3%;"> 0-2м — Щука, Окунь, Сом</div>
+                <div style="position:absolute; top:17%;"> 1-4м — Хариус, Ленок, Язь</div>
+                <div style="position:absolute; top:33%;"> 2-6м — Таймень, Сиг, Нельма</div>
+                <div style="position:absolute; top:52%;"> 4-10м — Налим, Сом, Чир</div>
+                <div style="position:absolute; top:72%;"> 8-20м — Осётр, Стерлядь (ямы)</div>
+            </div>
+        </div>
+
+        <!-- СЕЗОННАЯ АКТИВНОСТЬ (СКРЫТО, ПОКА НЕ НАЖМУТ НА МЕСЯЦ) -->
+        <div class="block">
+            <h3>📅 Сезонная активность рыб</h3>
+            <p style="font-size:0.7rem; color:#6b5b3a;">Нажмите на месяц — увидите, кто активен и почему</p>
+            <div class="month-row" id="monthRow"></div>
+            <div id="seasonDetail" style="margin-top:8px; display:none;"></div>
+        </div>
+
+        <!-- КНОПКА ОТКРЫТИЯ СПРАВОЧНИКА -->
+        <button class="btn" onclick="openHandbook()" style="width:100%; margin:6px 0; font-size:0.9rem;">
+            📖 Открыть справочник рыб
+        </button>
+
+        <!-- ТАБЫ: ДНЕВНИК / КОЛЛЕКЦИЯ -->
+        <div class="tabs">
+            <div class="tab-btn active" data-tab="tab-diary">📔 Дневник</div>
+            <div class="tab-btn" data-tab="tab-collection">🏆 Коллекция</div>
+        </div>
+
+        <div class="tab-content active" id="tab-diary">
+            <textarea id="diaryText" rows="3" placeholder="Запись о рыбалке..."></textarea>
+            <button class="btn" onclick="addDiary()" style="margin-top:4px;">➕ Добавить запись</button>
+            <div id="diaryList" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="tab-content" id="tab-collection">
+            <h4 style="font-size:0.85rem; margin-bottom:6px;">➕ Добавить трофей</h4>
+            <select id="collectName"></select>
+            <input type="text" id="collectWeight" placeholder="Вес (кг)">
+            <input type="text" id="collectLength" placeholder="Длина (см)">
+            <label style="font-size:0.7rem;">📷 Фото трофея:</label>
+            <input type="file" id="collectPhoto" accept="image/*">
+            <button class="btn" onclick="addCollection()" style="margin-top:4px;">Добавить в коллекцию</button>
+            <div id="collectionList" style="margin-top:8px;"></div>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА: СПРАВОЧНИК РЫБ -->
+    <div class="modal-overlay" id="handbookModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeHandbook()">✕</button>
+            <h2>📖 Справочник рыб Якутии</h2>
+            <input type="text" id="searchFish" placeholder="🔍 Поиск рыбы..." oninput="renderFishList()" style="margin:8px 0;">
+            <div id="fishList"></div>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА: ВЛИЯНИЕ ЛУНЫ -->
+    <div class="modal-overlay" id="lunarModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeLunarInfo()">✕</button>
+            <h2>🌙 Влияние фаз луны на клёв</h2>
+            <p><b>🌑 Новолуние</b> — рыба почти не видит, ориентируется на боковую линию. Хищник (щука, налим, таймень) активизируется. Используйте шумовые приманки, колебалки, живца. Мирная рыба пассивна.</p>
+            <p><b>🌒 Молодая луна</b> — клёв постепенно растёт. Рыба начинает выходить на кормёжку. Хорошо клюёт плотва, елец, хариус.</p>
+            <p><b>🌓 Первая четверть</b> — средняя активность. Ленок и хариус берут на блесну. Лучшее время — рассвет и закат.</p>
+            <p><b>🌔 Прибывающая луна</b> — клёв усиливается. Таймень и нельма выходят на охоту. Используйте крупные приманки.</p>
+            <p><b>🌕 Полнолуние</b> — ПИК АКТИВНОСТИ! Вся рыба активна круглые сутки. Ночью отлично ловится налим, днём — щука, окунь, таймень, ленок. Мирная рыба тоже клюёт.</p>
+            <p><b>🌖 Убывающая луна</b> — клёв ещё хороший, но постепенно спадает. Рыба уходит на глубину.</p>
+            <p><b>🌗 Последняя четверть</b> — затишье. Рыба малоактивна, экономит энергию. Используйте мелкие приманки, мормышку.</p>
+            <p><b>🌘 Старая луна</b> — слабый клёв. Лучше отложить рыбалку или ловить налима в глубоких ямах.</p>
+            <button class="btn" onclick="closeLunarInfo()" style="margin-top:8px;">Закрыть</button>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА: ПРОСМОТР ФОТО РЫБЫ -->
+    <div class="modal-overlay" id="photoModal" onclick="closePhotoModal()">
+        <div class="modal-content" style="text-align:center; background:rgba(0,0,0,0.9); border:none; max-width:90%;">
+            <button class="modal-close" onclick="closePhotoModal()" style="color:#fff; position:absolute; right:10px; top:10px; font-size:2rem;">✕</button>
+            <img src="" alt="Фото рыбы" id="photoModalImg" style="max-width:100%; max-height:80vh; border-radius:10px;">
+            <p id="photoModalName" style="color:#fff; margin-top:10px; font-size:1.2rem;"></p>
+        </div>
+    </div>
+
+<script>
+// ==================== ЗАСТАВКА ====================
+window.addEventListener('load', function() {
+    setTimeout(function() {
+        document.getElementById('splashScreen').classList.add('hidden');
+    }, 2500);
+});
+
+// ==================== ЛУНА ====================
+function getMoon(d) {
+    const L = 29.53058867;
+    const base = new Date('2000-01-06T18:14:00Z');
+    const days = (d - base) / 86400000;
+    return ((days % L) + L) % L / L;
+}
+const today = new Date();
+const mi = Math.floor(getMoon(today) * 8) % 8;
+const icons = ['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'];
+const names = ['Новолуние','Молодая','Первая четверть','Прибывающая','Полнолуние','Убывающая','Посл. четверть','Старая'];
+document.getElementById('moonIcon').textContent = icons[mi];
+document.getElementById('moonName').textContent = names[mi];
+
+function openLunarInfo() {
+    document.getElementById('lunarModal').classList.add('active');
+}
+function closeLunarInfo() {
+    document.getElementById('lunarModal').classList.remove('active');
+}
+
+// ==================== БАЗА СНАСТЕЙ (ДЛЯ ПОДСКАЗОК) ====================
+const tackleInfo = {
+    'спиннинг': {
+        img: 'image/Spining.jpg',
+        desc: 'Удилище с катушкой для заброса искусственных приманок. Основной инструмент для ловли хищника: щуки, тайменя, ленка.'
+    },
+    'нахлыст': {
+        img: 'image/nahlyst.jpg',
+        desc: 'Лёгкая снасть для заброса мушки. Используется для ловли хариуса, ельца и другой рыбы, питающейся насекомыми с поверхности.'
+    },
+    'троллинг': {
+        img: 'image/trolling.jpg',
+        desc: 'Ловля с движущейся лодки на крупные воблеры и блёсны. Для тайменя, нельмы, крупной щуки.'
+    },
+    'поплавочная удочка': {
+        img: 'image/ydochka.webp',
+        desc: 'Классическая снасть с поплавком. Для мирной рыбы: плотвы, карася, ельца, валька.'
+    },
+    'зимняя удочка': {
+        img: 'image/zimnyy ydochka.webp',
+        desc: 'Короткое удилище для ловли со льда. С мормышкой или блесной. Для окуня, сига, плотвы, чира.'
+    },
+    'фидер': {
+        img: 'image/fider.webp',
+        desc: 'Донная снасть с кормушкой. Для леща, язя, плотвы на течении и в стоячей воде.'
+    },
+    'донка': {
+        img: 'image/donke.webp',
+        desc: 'Простая донная снасть. Для налима, сома, осётра. Забрасывается с берега на дальнее расстояние.'
+    },
+    'жерлица': {
+        img: 'image/jirliza.webp',
+        desc: 'Зимняя снасть с флажком на щуку и налима. Устанавливается на льду над лункой с живцом.'
+    },
+    'кружки': {
+        img: 'image/kryjok.webp',
+        desc: 'Летний аналог жерлицы. Плавающий диск с запасом лески. Для щуки в тёплое время года.'
+    },
+    'подлёдная удочка': {
+        img: 'image/podlednoi ydochki.jpg',
+        desc: 'То же, что и зимняя удочка. Для ловли со льда на блесну или балансир.'
+    },
+    'квок': {
+        img: 'image/kvok.webp',
+        desc: 'Специальное приспособление для ловли сома. Издаёт звук, привлекающий рыбу.'
+    },
+    'лёгкий спиннинг': {
+        img: 'image/Leg spining.jpg',
+        desc: 'Облегчённый спиннинг для мелких приманок. Для хариуса, окуня, язя.'
+    },
+    'мощный спиннинг': {
+        img: 'image/mohspining.jpg',
+        desc: 'Усиленный спиннинг для крупной рыбы: тайменя, сома, нельмы. Выдерживает большие нагрузки.'
+    },
+    'лёгкая поплавочная удочка': {
+        img: 'image/legkay ydochka.webp',
+        desc: 'Тонкая снасть для мелкой рыбы: ельца, гольяна, пескаря.'
+    }
+};
+
+// ==================== ФУНКЦИЯ ПОКАЗА ТУЛТИПА ====================
+function showTackleTooltip(tackleName, event) {
+    const key = tackleName.toLowerCase().trim();
+    const info = tackleInfo[key];
+    if (!info) return;
+
+    const isMobile = window.innerWidth < 600;
+
+    if (isMobile) {
+        // Мобильная версия — показываем оверлей
+        document.getElementById('tooltipMobileImg').src = info.img;
+        document.getElementById('tooltipMobileImg').style.display = info.img ? 'block' : 'none';
+        document.getElementById('tooltipMobileText').textContent = info.desc;
+        document.getElementById('tooltipOverlay').classList.add('active');
+    } else {
+        // Десктоп — показываем тултип рядом
+        const tooltip = document.getElementById('tooltipPopup');
+        document.getElementById('tooltipImg').src = info.img;
+        document.getElementById('tooltipImg').style.display = info.img ? 'block' : 'none';
+        document.getElementById('tooltipText').textContent = info.desc;
+
+        const rect = event.target.getBoundingClientRect();
+        tooltip.style.left = rect.left + 'px';
+        tooltip.style.top = (rect.bottom + 8) + 'px';
+        tooltip.classList.add('active');
+
+        // Авто-скрытие через 4 секунды
+        clearTimeout(window._tooltipTimeout);
+        window._tooltipTimeout = setTimeout(() => {
+            tooltip.classList.remove('active');
+        }, 4000);
+    }
+}
+
+function hideTackleTooltip() {
+    document.getElementById('tooltipPopup').classList.remove('active');
+}
+
+function closeMobileTooltip() {
+    document.getElementById('tooltipOverlay').classList.remove('active');
+}
+
+function openPhotoModal(imgSrc, fishName) {
+    document.getElementById('photoModalImg').src = imgSrc;
+    document.getElementById('photoModalName').textContent = fishName;
+    document.getElementById('photoModal').classList.add('active');
+}
+
+function closePhotoModal() {
+    document.getElementById('photoModal').classList.remove('active');
+}
+
+// ==================== РЫБЫ ====================
+const fishes = [
+    {
+        name:'Арктический голец',
+        emoji:'🐟',
+        img:'image/Арк голец.jpg',
+        bait:'блесна колебалка, вертушка, воблер, мушка',
+        tackle:'спиннинг, нахлыст, троллинг',
+        depth:'1-4м',
+        season:[5,6,7,8],
+        info:'Хищная рыба семейства лососёвых. Тело вытянутое, тёмно-серое с розовыми пятнами на боках. Достигает 10 кг. Обитает в чистых холодных реках с быстрым течением.',
+        difference:'Отличается от тайменя более мелкой чешуёй и розовыми пятнами. В отличие от ленка, у гольца нет тёмных поперечных полос.',
+        habits:'Охотится на перекатах и в устьях ручьёв. В жару уходит на глубину. Любит тень от скал и деревьев.',
+        seasonWhy:'Июнь-август: вода прогревается до оптимальных +8–12°C, голец выходит на перекаты кормиться после нереста. В сентябре начинает скатываться в ямы на зимовку.',
+        moonEffect:'Полнолуние и новолуние — пик активности, выходит охотиться даже днём. В четверти — только на зорях.'
+    },
+    {
+        name:'Валёк',
+        emoji:'🐟',
+        img:'image/Валек.png',
+        bait:'мотыль, червь, опарыш, мормышка',
+        tackle:'поплавочная удочка, зимняя удочка, фидер',
+        depth:'2-6м',
+        season:[5,6,7,8],
+        info:'Мирная рыба из семейства сиговых. Тело серебристое, высокое, сжато с боков. Чешуя крупная, легко спадает. Вес до 2-3 кг.',
+        difference:'Отличается от плотвы более высоким телом и серебристым отливом. В отличие от леща, у валька меньше рот и нет выраженного горба.',
+        habits:'Держится стаями в тихих плёсах и озёрах. Питается со дна — личинками, моллюсками. На течении не встречается.',
+        seasonWhy:'Июнь-август: после нереста в мае начинается активный нагул. Вода прогревается, много донных организмов — основного корма.',
+        moonEffect:'Лучший клёв в первую четверть и прибывающую луну. В полнолуние уходит на глубину, клюёт слабее.'
+    },
+    {
+        name:'Елец',
+        emoji:'🐟',
+        img:'image/Елец.jpg',
+        bait:'мотыль, муха, мелкий червь, опарыш',
+        tackle:'лёгкая поплавочная удочка, нахлыст',
+        depth:'1-3м',
+        season:[4,5,6,7,8,9],
+        info:'Небольшая стайная рыба длиной до 25-30 см. Тело прогонистое, серебристое, с тёмной спинкой. Плавники серые, хвост с выемкой.',
+        difference:'От пескаря отличается более крупным ртом и серебристой чешуёй. От гольяна — отсутствием пёстрой окраски.',
+        habits:'Обитает на быстром течении, у песчаных кос. Очень быстрая поклёвка — нужно успеть подсечь. Активен весь день.',
+        seasonWhy:'Апрель-сентябрь: как только сходит лёд и вода прогревается до +5°C, елец начинает активно питаться. Летом — пик из-за обилия насекомых. В октябре уходит на глубину.',
+        moonEffect:'Лучше клюёт в растущую луну. В полнолуние активен на рассвете и закате. В новолуние почти не клюёт.'
+    },
+    {
+        name:'Ёрш',
+        emoji:'🐡',
+        img:'image/Ерш.webp',
+        bait:'мотыль, червь, опарыш, мелкий живец',
+        tackle:'поплавочная удочка, донка, зимняя удочка',
+        depth:'3-10м',
+        season:[0,1,2,3,4,5,6,7,8,9,10,11],
+        info:'Мелкая рыба с колючим спинным плавником. Тело зеленовато-серое с тёмными пятнами. Глаза большие, выпуклые. Длина до 15 см.',
+        difference:'От окуня отличается отсутствием поперечных полос и более тупой мордой. Колючки очень острые — брать осторожно!',
+        habits:'Держится стаями на глубине. Всеяден. Часто попадается при ловле другой рыбы. Отличный живец для налима и щуки.',
+        seasonWhy:'Круглый год: ёрш неприхотлив и активен даже в глухозимье подо льдом. Летом выходит на меньшие глубины.',
+        moonEffect:'Клюёт всегда. В полнолуние поднимается выше, в новолуние держится у дна.'
+    },
+    {
+        name:'Карась',
+        emoji:'🐠',
+        img:'image/Карась.jpg',
+        bait:'червь, тесто, кукуруза, перловка, опарыш',
+        tackle:'поплавочная удочка, фидер, донка',
+        depth:'1-3м',
+        season:[5,6,7],
+        info:'Тело высокое, золотистое или серебристое. Чешуя крупная, плотная. Достигает 2-3 кг. Очень живуч — может дышать кожей в бедной кислородом воде.',
+        difference:'Золотой карась отличается от серебряного цветом и формой головы. От карпа — отсутствием усиков и меньшим ртом.',
+        habits:'Любит тёплую стоячую воду озёр и затонов. Жор в июле. Лучше клюёт на рассвете. В жару стоит у поверхности.',
+        seasonWhy:'Июнь-июль: нерест в начале июня при +16°C, после — активный жор. В августе уже слабее, готовится к осени.',
+        moonEffect:'В полнолуние клюёт даже ночью. В новолуние и четверти — только на зорях. Лучшая фаза — полнолуние.'
+    },
+    {
+        name:'Ленок',
+        emoji:'🐋',
+        img:'image/Ленок.webp',
+        bait:'блесна колебалка, мышь искусственная, воблер, вертушка, силикон',
+        tackle:'спиннинг, нахлыст, троллинг',
+        depth:'1-4м',
+        season:[5,6,7,8,9],
+        info:'Крупный пресноводный лосось. Тело тёмное с многочисленными мелкими пятнами и поперечными полосами. Рот большой, зубы острые. Вес до 8-10 кг.',
+        difference:'От тайменя отличается более пёстрой окраской и поперечными полосами на боках. От гольца — более тёмным телом и полосами.',
+        habits:'Хищник-засадчик. Стоит за камнями на перекатах. Атакует из укрытия. Пик активности — конец августа и сентябрь. Лучшее время — рассвет и закат.',
+        seasonWhy:'Май-июнь: посленерестовый жор, вода +6–10°C. Август-сентябрь: ОСЕННИЙ ЖОР — нагуливает жир перед зимой, вода остывает до +8°C.',
+        moonEffect:'Отлично клюёт в прибывающую луну и полнолуние. В эти дни выходит на охоту даже в полдень. В четверти — только на зорях.'
+    },
+    {
+        name:'Лещ',
+        emoji:'🐟',
+        img:'image/Лещ.jpg',
+        bait:'червь, опарыш, кукуруза, макароны, горох',
+        tackle:'фидер, донка, поплавочная удочка',
+        depth:'3-8м',
+        season:[5,6,7,8],
+        info:'Тело высокое, сжатое с боков, серебристое. Голова маленькая, рот выдвижной. Достигает 5-6 кг. У крупных особей появляется горб.',
+        difference:'От валька отличается более высоким телом и выдвижным ртом. От густеры — более мелкой чешуёй и большим размером.',
+        habits:'Держится на глубоких плёсах и ямах. Кормится со дна. Очень осторожен. Лучше ловить ночью или на зорях с прикормкой.',
+        seasonWhy:'Июнь-август: нерест в июне при +15°C, затем нагул. Вода хорошо прогрета, много донного корма. В сентябре уходит на ямы.',
+        moonEffect:'Полнолуние — лучшее время для ночной ловли. В новолуние уходит на самые глубокие ямы.'
+    },
+    {
+        name:'Налим',
+        emoji:'🐍',
+        img:'image/Налим.png',
+        bait:'живец, кусочки рыбы, червь, лягушка',
+        tackle:'донка, жерлица, подлёдная удочка',
+        depth:'5-15м',
+        season:[0,1,9,10,11],
+        info:'Единственная пресноводная тресковая рыба. Тело удлинённое, покрытое слизью. Окрас пятнистый, коричнево-зелёный. На подбородке усик. Вес до 15 кг.',
+        difference:'От сома отличается наличием двух спинных плавников и усика на подбородке. От щуки — пятнистым окрасом и формой головы.',
+        habits:'Хищник. Активен ТОЛЬКО в холодной воде (ниже +10°C). Днём прячется под корягами. На охоту выходит ночью. Нерест в январе подо льдом.',
+        seasonWhy:'Октябрь-март: вода остывает ниже +10°C — налим выходит из летней спячки. Пик в январе (нерест) и ноябре-декабре (преднерестовый жор).',
+        moonEffect:'Лучший клёв в новолуние и полнолуние, ОБЯЗАТЕЛЬНО ночью. В тёплую погоду не клюёт вообще.'
+    },
+    {
+        name:'Нельма',
+        emoji:'🦈',
+        img:'image/нельма.png',
+        bait:'крупная блесна, воблер, вертушка, живец',
+        tackle:'спиннинг, троллинг, донка',
+        depth:'3-10м',
+        season:[5,6,7,8],
+        info:'Крупный хищник из семейства сиговых. Тело серебристое, вытянутое. Рот большой с острыми зубами. Вес до 30-40 кг.',
+        difference:'От тайменя отличается серебристым окрасом без пятен. От щуки — более вытянутым телом и отсутствием полос.',
+        habits:'Обитает в руслах крупных рек. Очень осторожна и пуглива. Охотится на течении. Лучшее время — раннее утро.',
+        seasonWhy:'Июнь-август: прогрев воды до +10–15°C, нельма выходит на охоту в верхние слои. Активна на течении в устьях притоков.',
+        moonEffect:'Полнолуние и новолуние — пик активности. В четверти клюёт слабо.'
+    },
+    {
+        name:'Окунь',
+        emoji:'🐟',
+        img: 'image/Окунь.webp',
+        bait:'малёк, червь, балансир, вертушка, силикон, мормышка',
+        tackle:'спиннинг, поплавочная удочка, зимняя удочка, донка',
+        depth:'1-6м',
+        season:[0,1,2,3,4,5,6,7,8,9,10,11],
+        info:'Самый распространённый хищник. Тело с тёмными поперечными полосами. Плавники красные. Спинной плавник колючий. Вес до 2 кг, редко больше.',
+        difference:'От ерша отличается полосатым окрасом и красными плавниками. От судака — отсутствием клыков и более яркой окраской.',
+        habits:'Вездесущ. Летом держится в траве и у коряг. Зимой уходит на ямы. Охотится стаями. Питается мальком и беспозвоночными.',
+        seasonWhy:'Круглый год. Весной — нерест на мелководьях. Летом — охота в траве. Осенью — сбивается в стаи и уходит на ямы. Зимой — балансир.',
+        moonEffect:'В полнолуние — настоящий ЖОР. Активен весь день. В последнюю четверть — пассивен, клюёт только на мелочь.'
+    },
+    {
+        name:'Плотва',
+        emoji:'🐟',
+        img: 'image/плотва.jpg',
+        bait:'червь, опарыш, тесто, перловка, мотыль',
+        tackle:'поплавочная удочка, фидер, зимняя удочка',
+        depth:'1-4м',
+        season:[0,1,2,3,4,5,6,7,8,9,10,11],
+        info:'Мирная стайная рыба. Тело серебристое, плавники оранжевые. Глаза красные. Длина до 30 см, вес до 1 кг.',
+        difference:'От краснопёрки отличается серебристым телом и красными глазами. От язя — меньшим размером и отсутствием золотистого отлива.',
+        habits:'Водится везде. Любит тихие заводи с растительностью. Питается в толще воды и со дна. Клюёт круглый год, даже из-подо льда.',
+        seasonWhy:'Круглый год. Весной — нерест в мае при +10°C. Летом — везде. Осенью — уходит на ямы. Зимой — на мормышку.',
+        moonEffect:'Лучший клёв в полнолуние. В новолуние клюёт слабо, держится у дна.'
+    },
+    {
+        name:'Сиг',
+        emoji:'🐡',
+        img: 'image/сиг.jpeg',
+        bait:'мормышка, мотыль, мелкая блесна, мушка',
+        tackle:'зимняя удочка, нахлыст, лёгкий спиннинг, поплавочная удочка',
+        depth:'3-8м',
+        season:[5,6,7,8],
+        info:'Ценная промысловая рыба. Тело серебристое, сжатое с боков. Рот маленький, нижний. Чешуя крупная. Вес до 5-6 кг.',
+        difference:'От пеляди отличается более вытянутым телом и маленьким ртом. От чира — серебристым окрасом без желтизны.',
+        habits:'Держится на плёсах и в озёрах. Питается планктоном и донными организмами. Осенью идёт на нерест в верховья.',
+        seasonWhy:'Июнь-сентябрь: нагул после весеннего прогрева. В октябре уходит на нерест — клёв прекращается.',
+        moonEffect:'Полнолуние — пик клёва. В новолуние уходит на глубину. Лучше клюёт в прибывающую луну.'
+    },
+    {
+        name:'Сом',
+        emoji:'🐋',
+        img: 'image/Сом.jpg',
+        bait:'живец, лягушка, крупный воблер, пучок червей',
+        tackle:'донка, мощный спиннинг, квок',
+        depth:'3-12м',
+        season:[5,6,7,8],
+        info:'Гигант до 50+ кг. Усатый. Тело без чешуи. Ночной хищник. Обитает в ямах и омутах.',
+        difference:'От налима — длинные усы, один спинной плавник, нет чешуи. Ни с кем не спутать.',
+        habits:'Днём спит в ямах. Охотится ночью. Любит тёплую воду.',
+        seasonWhy:'Июнь-август: вода прогревается выше +18°C — сом выходит из оцепенения. Июль — пик жора. В сентябре уже менее активен.',
+        moonEffect:'Полнолуние — охотится всю ночь. Новолуние — в полной темноте тоже хорошо.'
+    },
+    {
+        name:'Таймень',
+        emoji:'🦈',
+        img: 'image/таймень.jpg',
+        bait:'крупный воблер, мышь искусственная, колебалка, вертушка, живец',
+        tackle:'спиннинг, троллинг, нахлыст, донка',
+        depth:'3-12м',
+        season:[5,6,7,8],
+        info:'САМАЯ КРУПНАЯ пресноводная рыба Якутии! Тело мощное, тёмно-серое с мелкими чёрными пятнами. Голова большая, пасть огромная с острыми зубами. Вес до 50-60 кг, длина до 1.5 м.',
+        difference:'От ленка отличается ОГРОМНЫМ размером и отсутствием поперечных полос. От щуки — более тёмным телом и отсутствием светлых пятен.',
+        habits:'Царь якутских рек. Живёт в глубоких ямах и завалах. Охотится на рассвете и закате. ПИК ЖОРА: 10 августа – 15 сентября. В это время хватает даже искусственную мышь!',
+        seasonWhy:'Июнь: посленерестовый жор, вода +8–12°C. Август-сентябрь: ГЛАВНЫЙ ОСЕННИЙ ЖОР — нагуливает жир на зиму, вода остывает, инстинкт запасания.',
+        moonEffect:'ПОЛНОЛУНИЕ — ВЫХОД НА ОХОТУ! В эти дни таймень активен даже днём. Новолуние — тоже отличный клёв. В четверти клюёт только на зорях.'
+    },
+    {
+        name:'Хариус',
+        emoji:'🐠',
+        img: 'image/хариус.jpg',
+        bait:'мушка искусственная, червь, мелкая блесна, вертушка, мормышка',
+        tackle:'нахлыст, лёгкий спиннинг, поплавочная удочка, зимняя удочка',
+        depth:'1-3м',
+        season:[4,5,6,7,8,9],
+        info:'Очень красивая рыба с большим спинным плавником-парусом. Тело серебристое с тёмными пятнышками. Плавник с яркими переливами. Вес до 2 кг.',
+        difference:'От всех других рыб отличается ОГРОМНЫМ спинным плавником с ярким узором. Спутать невозможно.',
+        habits:'Любит быструю чистую воду перекатов. Стоит за камнями в тени. Питается насекомыми с поверхности. Активен на рассвете и закате. Зимой тоже клюёт на мушку и мормышку.',
+        seasonWhy:'Май-сентябрь: после схода льда и прогрева воды хариус выходит на перекаты. Летом — обилие насекомых. Сентябрь — осенний жор перед зимой.',
+        moonEffect:'Полнолуние — отличный клёв на мушку весь день. Новолуние — хорошо клюёт на блесну. В четверти — только на зорях.'
+    },
+    {
+        name:'Чир',
+        emoji:'🐟',
+        img: 'image/Чир.webp',
+        bait:'мотыль, мормышка, червь, опарыш',
+        tackle:'зимняя удочка, поплавочная удочка, фидер',
+        depth:'2-6м',
+        season:[5,6,7,8,9],
+        info:'Крупная сиговая рыба. Тело высокое, желтовато-серебристое. Чешуя плотная. Глаза большие. Вес до 8 кг.',
+        difference:'От сига отличается более высоким телом и желтоватым отливом. От леща — более вытянутой формой и жировым плавником.',
+        habits:'Обитает в озёрах и тихих реках. Держится стаями. Осенью идёт на нерест. Лучше клюёт утром.',
+        seasonWhy:'Июнь-сентябрь: нагул после нереста. Сентябрь-октябрь: нерестовый ход в верховья.',
+        moonEffect:'Прибывающая луна — лучшее время. В полнолуние уходит на глубину.'
+    },
+    {
+        name:'Щука',
+        emoji:'🐊',
+        img: 'image/щука.webp',
+        bait:'живец, блесна колебалка, вертушка, силикон, воблер, жерлица',
+        tackle:'спиннинг, жерлица, кружки, донка, троллинг',
+        depth:'1-6м',
+        season:[0,1,2,3,4,5,6,7,8,9,10,11],
+        info:'ГЛАВНЫЙ ХИЩНИК якутских водоёмов. Тело удлинённое, пятнистое. Голова большая с мощными челюстями. Вес до 15-20 кг.',
+        difference:'От тайменя отличается светлыми пятнами на тёмном фоне и приплюснутой мордой. От налима — отсутствием усика и более светлым окрасом.',
+        habits:'Засадный хищник. Стоит в траве и корягах неподвижно. Атакует из укрытия. ЖОР: конец августа – весь сентябрь. В глухозимье пассивна.',
+        seasonWhy:'Круглый год. Апрель-май: преднерестовый жор. Июнь: нерест, не клюёт. Август-сентябрь: ГЛАВНЫЙ ЖОР — нагул жира. Декабрь-февраль: глухозимье, пассивна.',
+        moonEffect:'Полнолуние — ЖОР! Активна весь день. Новолуние — тоже отлично, особенно на живца. В четверти клюёт слабее, только на зорях.'
+    },
+    {
+        name:'Язь',
+        emoji:'🐟',
+        img: 'image/язь.jpg',
+        bait:'червь, опарыш, воблер, горох, кукуруза, вертушка',
+        tackle:'спиннинг, поплавочная удочка, фидер, нахлыст',
+        depth:'2-6м',
+        season:[4,5,6,7,8,9],
+        info:'Полухищная рыба. Тело золотистое, плавники красные. Рот косой. Вес до 4 кг. Очень осторожен.',
+        difference:'От плотвы отличается золотистым отливом и более крупным ртом. От голавля — красными плавниками и более высоким телом.',
+        habits:'Держится в тихих плёсах и затонах. Питается и со дна, и в толще воды. Лучшее время — утро и вечер. На воблер берёт как хищник.',
+        seasonWhy:'Апрель-сентябрь: активен весь тёплый сезон. Май — нерест при +8°C, после — жор. Сентябрь — осенний нагул.',
+        moonEffect:'Полнолуние — лучший клёв. В новолуние осторожен, клюёт только на натуральные наживки.'
+    }
+];
+fishes.sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+
+// ==================== СЕЗОНЫ (СКРЫТЫ ДО НАЖАТИЯ) ====================
+const months = ['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+let selectedMonth = -1; // Ничего не выбрано по умолчанию
+const mRow = document.getElementById('monthRow');
+const seasonDetail = document.getElementById('seasonDetail');
+
+months.forEach((m,i)=>{
+    const el = document.createElement('span');
+    el.className = 'month-cell';
+    el.textContent = m;
+    el.onclick = ()=>{
+        selectedMonth = i;
+        document.querySelectorAll('.month-cell').forEach(x=>x.classList.remove('selected'));
+        el.classList.add('selected');
+        showSeason(i);
+    };
+    mRow.appendChild(el);
+});
+
+function showSeason(mi){
+    const act = fishes.filter(f=>f.season.includes(mi));
+    if(act.length===0){
+        seasonDetail.style.display = 'block';
+        seasonDetail.innerHTML = '<p style="color:#8b7355;">В этом месяце активных рыб нет.</p>';
+        return;
+    }
+    seasonDetail.style.display = 'block';
+    seasonDetail.innerHTML = act.map(f=>`
+        <div class="season-fish-card">
+            <b>${f.emoji} ${f.name}</b><br>
+            📅 <b>Почему активна в ${months[mi].toLowerCase()}:</b> ${f.seasonWhy}<br>
+            🌙 <b>Влияние луны в этот период:</b> ${f.moonEffect}
+        </div>
+    `).join('');
+}
+
+// ==================== ТАБЫ ====================
+document.querySelectorAll('.tab-btn').forEach(b=>{
+    b.onclick = ()=>{
+        document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(x=>x.classList.remove('active'));
+        b.classList.add('active');
+        document.getElementById(b.dataset.tab).classList.add('active');
+    };
+});
+
+// ==================== СПРАВОЧНИК С ПОДСКАЗКАМИ ====================
+function openHandbook() {
+    document.getElementById('handbookModal').classList.add('active');
+    renderFishList();
+}
+function closeHandbook() {
+    document.getElementById('handbookModal').classList.remove('active');
+}
+function renderFishList(){
+    const q = (document.getElementById('searchFish').value||'').toLowerCase();
+    document.getElementById('fishList').innerHTML = fishes.filter(f=>f.name.toLowerCase().includes(q)).map(f=>{
+        const tackleList = f.tackle.split(',').map(t => t.trim());
+        
+        return `
+        <div class="fish-card" onclick="this.querySelector('.fish-details').classList.toggle('open')">
+            <div class="fish-photo-placeholder">
+                ${f.img ? `<img src="${f.img}" style="width:100%;height:100%;object-fit:cover;border-radius:3px;" onclick="event.stopPropagation(); openPhotoModal('${f.img}', '${f.name}')" onerror="this.parentElement.innerHTML='🐟<br>фото'">` : '🐟<br>фото'}
+            </div>
+            <b>${f.emoji} ${f.name}</b>
+            <p style="font-size:0.75rem; color:#5a4020;">${f.info.substring(0,80)}...</p>
+            <div class="fish-details">
+                <p><b>📝 Полное описание:</b> ${f.info}</p>
+                <p><b>🔍 Как отличить:</b> ${f.difference}</p>
+                <p><b>🎯 Повадки:</b> ${f.habits}</p>
+                <p>
+                    <b>🎣 Снасть:</b> ${f.tackle}
+                    ${tackleList.map(t => `
+                        <span class="tackle-help" 
+                              onmouseenter="showTackleTooltip('${t}', event)" 
+                              onmouseleave="hideTackleTooltip()"
+                              ontouchstart="showTackleTooltip('${t}', event); event.preventDefault();"
+                              title="Нажмите для инфо о снасти">?</span>
+                    `).join('')}
+                </p>
+                <p><b>🪱 Наживка:</b> ${f.bait}</p>
+                <p><b>📏 Глубина обитания:</b> ${f.depth}</p>
+                <p><b>🌙 Влияние луны:</b> ${f.moonEffect}</p>
+            </div>
+        </div>
+    `}).join('');
+}
+
+// ==================== ДНЕВНИК ====================
+let diary = JSON.parse(localStorage.getItem('fishdiary')||'[]');
+function renderDiary(){
+    document.getElementById('diaryList').innerHTML = diary.length===0 ? '<p style="color:#999;">Пока нет записей</p>' : diary.map((e,i)=>
+        `<div class="diary-entry">
+            📅 ${e.date}<br>${e.text}
+            <button onclick="diary.splice(${i},1);saveDiary();renderDiary()" style="float:right;background:none;border:none;color:#c44;cursor:pointer;font-size:1rem;">✕</button>
+        </div>`
+    ).join('');
+}
+function saveDiary(){ localStorage.setItem('fishdiary',JSON.stringify(diary)); }
+function addDiary(){
+    const t = document.getElementById('diaryText').value.trim();
+    if(!t) return;
+    diary.push({date:today.toLocaleDateString('ru'), text:t});
+    saveDiary();
+    document.getElementById('diaryText').value='';
+    renderDiary();
+}
+renderDiary();
+
+// ==================== КОЛЛЕКЦИЯ ====================
+let collection = JSON.parse(localStorage.getItem('fishcollect')||'[]');
+document.getElementById('collectName').innerHTML = fishes.map(f=>`<option>${f.name}</option>`).join('');
+function renderCollection(){
+    document.getElementById('collectionList').innerHTML = collection.length===0 ? '<p style="color:#999;">Коллекция пуста</p>' : collection.map((c,i)=>
+        `<div class="collection-item">
+            <div class="collection-photo">${c.photo?'<img src="'+c.photo+'">':'📷 фото'}</div>
+            <div>
+                <b>${c.name}</b><br>⚖ ${c.weight} кг | 📏 ${c.length} см<br><small>${c.date}</small>
+            </div>
+            <button onclick="collection.splice(${i},1);saveCollect();renderCollection()" style="margin-left:auto;background:none;border:none;color:#c44;cursor:pointer;font-size:1.2rem;">✕</button>
+        </div>`
+    ).join('');
+}
+function saveCollect(){ localStorage.setItem('fishcollect',JSON.stringify(collection)); }
+function addCollection(){
+    const name = document.getElementById('collectName').value;
+    const weight = document.getElementById('collectWeight').value;
+    const length = document.getElementById('collectLength').value;
+    const file = document.getElementById('collectPhoto').files[0];
+    if(!name || !weight || !length) return alert('Заполните все поля!');
+    const entry = {name, weight, length, date: today.toLocaleDateString('ru'), photo:''};
+    if(file){
+        const reader = new FileReader();
+        reader.onload = function(e){
+            entry.photo = e.target.result;
+            collection.push(entry);
+            saveCollect();
+            renderCollection();
+        };
+        reader.readAsDataURL(file);
+    } else {
+        collection.push(entry);
+        saveCollect();
+        renderCollection();
+    }
+}
+renderCollection();
+</script>
+</body>
+</html>

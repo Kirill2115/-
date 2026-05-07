@@ -1,0 +1,436 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #ede4d3;
+    min-height: 100vh;
+    padding: 8px;
+    color: #3a2f1f;
+}
+
+/* ========== ЗАСТАВКА ========== */
+.splash-screen {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: #3a2f1f;
+    background-image: radial-gradient(ellipse at center, #5a4a30 0%, #2a1f0f 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+    opacity: 1;
+    visibility: visible;
+}
+.splash-screen.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+.splash-logo {
+    /* ЗАМЕНИТЕ НА СВОЮ КАРТИНКУ РЫБЫ ДЛЯ ЗАСТАВКИ */
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 4px solid #c4a870;
+    object-fit: cover;
+    background: #5a4a30;
+    margin-bottom: 20px;
+    animation: splashPulse 2s infinite;
+}
+@keyframes splashPulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(196,168,112,0.5); }
+    50% { transform: scale(1.05); box-shadow: 0 0 40px rgba(196,168,112,0.8); }
+}
+.splash-title {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #f5efe0;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+    letter-spacing: 2px;
+}
+.splash-subtitle {
+    font-size: 0.9rem;
+    color: #c4a870;
+    margin-top: 8px;
+}
+
+/* ========== ОСНОВНОЕ ПРИЛОЖЕНИЕ ========== */
+.app {
+    max-width: 520px;
+    margin: 0 auto;
+    background: #fffdf7;
+    border: 2px solid #b8a080;
+    border-radius: 10px;
+    padding: 12px;
+}
+
+/* Шапка */
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #d4c4a0;
+}
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.header-fish {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 2px solid #8b7355;
+    object-fit: cover;
+    background: #f0e8d5;
+}
+.header h1 {
+    font-size: 1.3rem;
+    color: #4a3520;
+}
+.lunar-box {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: #f5efe0;
+    border: 1px solid #c4b490;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.lunar-box .moon-icon {
+    font-size: 1.3rem;
+}
+
+/* Блоки */
+.block {
+    background: #fdfaf5;
+    border: 1px solid #d4c4a0;
+    border-radius: 6px;
+    padding: 10px;
+    margin: 8px 0;
+}
+.block h3 {
+    font-size: 0.9rem;
+    color: #5a4020;
+    margin-bottom: 6px;
+    border-bottom: 1px dotted #c4b490;
+    padding-bottom: 4px;
+}
+
+/* Кнопки */
+.btn {
+    background: #8b7355;
+    color: #fff;
+    border: none;
+    padding: 7px 14px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    margin: 3px;
+}
+.btn:hover { background: #6b5b3a; }
+
+/* Месяцы */
+.month-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+}
+.month-cell {
+    background: #f5efe0;
+    border: 2px solid #d4c4a0;
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 0.7rem;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.2s;
+    min-width: 36px;
+    text-align: center;
+}
+.month-cell:hover { background: #d4c4a0; }
+.month-cell.selected {
+    background: #8b7355;
+    color: #fff;
+    border-color: #5a4020;
+    transform: scale(1.05);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+/* Табы */
+.tabs {
+    display: flex;
+    gap: 4px;
+    margin-top: 10px;
+}
+.tab-btn {
+    flex: 1;
+    background: #e8dcc8;
+    border: 1px solid #b8a080;
+    padding: 8px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 0.8rem;
+    border-radius: 4px 4px 0 0;
+}
+.tab-btn.active {
+    background: #fffdf7;
+    border-bottom: 2px solid #8b7355;
+    font-weight: bold;
+}
+.tab-content {
+    display: none;
+    background: #fffdf7;
+    border: 1px solid #b8a080;
+    border-top: none;
+    padding: 10px;
+    border-radius: 0 0 6px 6px;
+    min-height: 200px;
+    max-height: 400px;
+    overflow-y: auto;
+}
+.tab-content.active { display: block; }
+
+/* Модалка */
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.7);
+    display: none;
+    z-index: 99;
+    overflow-y: auto;
+}
+.modal-overlay.active { display: block; }
+.modal-content {
+    background: #fffdf7;
+    max-width: 500px;
+    margin: 15px auto;
+    border-radius: 10px;
+    padding: 14px;
+    border: 2px solid #8b7355;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+.modal-close {
+    float: right;
+    background: none;
+    border: none;
+    font-size: 1.3rem;
+    cursor: pointer;
+    color: #8b7355;
+}
+
+/* Справочник */
+.fish-card {
+    border: 1px solid #d4c4a0;
+    border-radius: 8px;
+    padding: 10px;
+    margin: 6px 0;
+    background: #fff;
+    cursor: pointer;
+}
+.fish-photo-placeholder {
+    width: 70px;
+    height: 55px;
+    border: 2px dashed #c4b490;
+    border-radius: 5px;
+    float: left;
+    margin-right: 10px;
+    background: #f9f5ee;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.5rem;
+    color: #999;
+    cursor: pointer;
+    overflow: hidden;
+}
+.fish-details {
+    display: none;
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px dashed #d4c4a0;
+    clear: both;
+    font-size: 0.78rem;
+    line-height: 1.6;
+}
+.fish-details.open { display: block; }
+
+/* Дневник */
+.diary-entry {
+    border: 1px solid #d4c4a0;
+    border-radius: 6px;
+    padding: 8px;
+    margin: 4px 0;
+    background: #fff;
+    font-size: 0.8rem;
+}
+
+/* Коллекция */
+.collection-item {
+    border: 1px solid #d4c4a0;
+    border-radius: 6px;
+    padding: 8px;
+    margin: 4px 0;
+    background: #fff;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 0.8rem;
+}
+.collection-photo {
+    width: 75px;
+    height: 55px;
+    border: 2px dashed #c4b490;
+    border-radius: 4px;
+    background: #f9f5ee;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.45rem;
+    color: #999;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+.collection-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 2px;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 7px;
+    border: 1px solid #c4b490;
+    border-radius: 4px;
+    margin: 4px 0;
+    font-family: inherit;
+    background: #fffef9;
+    font-size: 0.8rem;
+}
+
+/* Глубинная схема */
+.depth-scheme {
+    background: linear-gradient(to bottom, #87CEEB 0%, #1a5276 30%, #0d3440 55%, #1a2a0a 100%);
+    height: 100px;
+    border-radius: 6px;
+    padding: 6px;
+    color: #fff;
+    font-size: 0.7rem;
+    position: relative;
+}
+
+/* Сезонная карточка (скрыта по умолчанию) */
+.season-fish-card {
+    border: 1px solid #d4c4a0;
+    border-radius: 6px;
+    padding: 8px;
+    margin: 4px 0;
+    background: #fff;
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+.season-fish-card b {
+    color: #4a3520;
+}
+
+/* Значок вопроса для подсказки снасти */
+.tackle-help {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    background: #b0a090;
+    color: #fff;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 18px;
+    font-size: 0.65rem;
+    font-weight: bold;
+    cursor: help;
+    margin-left: 4px;
+    vertical-align: middle;
+    position: relative;
+}
+.tackle-help:hover {
+    background: #6b5b3a;
+}
+
+/* Тултип (подсказка) */
+.tooltip-popup {
+    display: none;
+    position: absolute;
+    background: #3a2f1f;
+    color: #f5efe0;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    z-index: 1000;
+    max-width: 220px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+    text-align: center;
+    pointer-events: none;
+}
+.tooltip-popup.active {
+    display: block;
+}
+.tooltip-popup img {
+    width: 100%;
+    max-height: 120px;
+    object-fit: cover;
+    border-radius: 4px;
+    margin-bottom: 4px;
+    border: 1px solid #c4a870;
+}
+
+/* Затемнение для тултипа на мобильных */
+.tooltip-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    z-index: 999;
+    justify-content: center;
+    align-items: center;
+}
+.tooltip-overlay.active {
+    display: flex;
+}
+.tooltip-mobile-popup {
+    background: #fffdf7;
+    border-radius: 12px;
+    padding: 16px;
+    max-width: 280px;
+    text-align: center;
+    border: 2px solid #8b7355;
+}
+.tooltip-mobile-popup img {
+    width: 100%;
+    max-height: 150px;
+    object-fit: cover;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    border: 1px solid #c4b490;
+}
+.tooltip-mobile-popup button {
+    margin-top: 10px;
+    background: #8b7355;
+    color: #fff;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+}
